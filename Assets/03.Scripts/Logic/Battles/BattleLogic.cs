@@ -25,6 +25,7 @@ namespace Logic
         public int LeftAllyStriker;
         public int LeftEnemyStriker;
         public int CurWave;
+        public int CurEnemyCount;
 
         // 관리중인 엔티티들(로직)
         public CharacterGroup CharactersLogic = new CharacterGroup();      // 아군
@@ -240,6 +241,7 @@ namespace Logic
             newEnemy.SetPosition(spawnPos);
             
             EnemiesLogic.Add(newEnemy);
+            CurEnemyCount++;
             OnEnemySpawn?.Invoke(newEnemy);
             return newEnemy;
         }
@@ -337,9 +339,10 @@ namespace Logic
         private void CheckGameWin(CharacterLogic deadEnemy)
         {
             LeftEnemyStriker--;
+            CurEnemyCount--;
             if (LeftEnemyStriker <= 0)
                 BattleState = BattleSceneState.win;
-            else
+            else if(CurEnemyCount <= 0)
             {
                 // 다음 웨이브 스폰
                 CurWave++;

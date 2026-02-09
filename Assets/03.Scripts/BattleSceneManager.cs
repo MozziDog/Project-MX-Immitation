@@ -39,9 +39,14 @@ public class BattleSceneManager : MonoBehaviour
     public ObstacleVisualEvent OnObstacleVisualSpawn;
     public ObstacleVisualEvent OnObstacleVisualDestroy;
 
+    [SerializeField] private bool _drawGizmos = false;
+    private System.DateTime _startTime;
+
     // Start is called before the first frame update
     private void Start()
     {
+        _startTime = System.DateTime.Now;
+        
         BattleLogic = new BattleLogic();
 
         // Visual과 Logic 연동을 위한 이벤트 등록
@@ -152,7 +157,8 @@ public class BattleSceneManager : MonoBehaviour
         while(BattleLogic.BattleState == BattleSceneState.InBattle)
         {
             BattleLogic.Tick();
-            yield return new WaitForSeconds(1f / _logicTickPerSecond);
+            if(_logicTickPerSecond > 0)
+                yield return new WaitForSeconds(1f / _logicTickPerSecond);
         }
         
         // 전투 종료
@@ -169,10 +175,25 @@ public class BattleSceneManager : MonoBehaviour
                 Debug.LogError($"잘못된 전투 결과: {BattleLogic.BattleState}");
                 break;
         }
+        Debug.Log($"시뮬레이션 종료\n소요시간: {(System.DateTime.Now - _startTime).TotalMilliseconds}ms");
     }
 
     public void OnClickSkillCard(int index)
     {
         BattleLogic.TryUseSkillCard(index);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (!_drawGizmos) return;
+        
+        Gizmos.color = Color.red;
+        foreach (var wave in BattleData.EnemyWaves)
+        {
+            foreach (var pos in wave.EnemyPositions)
+            {
+                Gizmos.DrawSphere(new Vector3(pos.x, 0, pos.y), 0.5f);
+            }
+        }
     }
 }

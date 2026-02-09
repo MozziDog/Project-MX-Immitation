@@ -539,10 +539,7 @@ namespace Logic
 
                 _battleLogic.AddBullet(bulletComponent);
 
-                if(OnAttack != null)
-                {
-                    OnAttack();
-                }
+                OnAttack?.Invoke();
 
                 // currentTarget.TakeDamage(AttackType, attackPower);
                 _curAmmo -= 1;
@@ -560,7 +557,7 @@ namespace Logic
                 _curActionFrame = 0;
                 _isDoingSomeAction = false;
                 _curAmmo = 15;
-                OnReload();
+                OnReload?.Invoke();
                 return BehaviorResult.Success;
             }
             return BehaviorResult.Running;
@@ -572,10 +569,7 @@ namespace Logic
             if(_curActionFrame == 0)
             {
                 LogicDebug.Log("견착 수행");
-                if(OnShoulderWeapon != null)
-                {
-                    OnShoulderWeapon();
-                }
+                OnShoulderWeapon?.Invoke();
             }
             _curActionFrame++;
             _isDoingSomeAction = true;
@@ -596,10 +590,7 @@ namespace Logic
             {
                 LogicDebug.Log("견착 해제");
                 _attackFrame = 0;
-                if (OnUnshoulderWeapon != null)
-                {
-                    OnUnshoulderWeapon();
-                }
+                OnUnshoulderWeapon?.Invoke();
             }
             _curActionFrame++;
             _isDoingSomeAction = true;
