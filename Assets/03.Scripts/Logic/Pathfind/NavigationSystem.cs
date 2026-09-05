@@ -11,22 +11,26 @@ namespace Logic.Pathfind
         
         public NavigationSystem(float fieldWidth, float fieldLength, List<ObstacleLogic> obstacles)
         {
+            // 필드를 NavMesh로 베이크해 기본 이동 영역 생성
             _navMesh = new NavMesh();
             _navMesh.AddSurface(CalculateField(fieldWidth, fieldLength));
             
             foreach (var obstacle in obstacles)
             {
+                // 엄폐물 경계선을 장애물로 등록
                 var verts = new List<Point>();
                 foreach(var p in obstacle.Vertices)
                     verts.Add(ToPoint(p));
                 _navMesh.AddObstacle(verts);
 
+                // 앞뒤의 엄폐물 위치를 NavLink의 양 끝점으로 연결
                 var src = ToPoint(obstacle.CoveringPoint[0]);
                 var dst = ToPoint(obstacle.CoveringPoint[1]);
                 _navMesh.AddLink(src, dst, 2f);
 
+                // 점유/이탈 이벤트에서 해당 링크 비활성화/재활성화
                 obstacle.OnObstacleOccupied += DisableNavLink;
-                obstacle.OnObstacleOccupied += EnableNavLink;
+                obstacle.OnObstacleUnoccupied += EnableNavLink;
             }
             
             _navMesh.BuildNavMesh();
